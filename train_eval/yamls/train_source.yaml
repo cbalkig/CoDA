@@ -46,37 +46,39 @@ training:
   gpu_id: 0
   train_batch_size: 128
   eval_batch_size: 256
+  lambdas:
+    domains:
+      source: 1.0
+      target: 0.0
+    in_domain:
+      classification: 1
 
 feature_extractor:
-  unfrozen_all_layers: True
+  unfrozen_all_layers: False           # progressive unfreezing in Stage 1 (True in Stage 2 tuning)
   timm_model: repvgg_b3.rvgg_in1k     # paper's primary backbone
   pretrained: False                    # train from scratch (no ImageNet)
   optimizer: AdamW
-  scheduler: ReduceLROnPlateau
-  scheduler_mode: max
-  scheduler_factor: 0.1
-  scheduler_patience: 2
-  scheduler_cooldown: 3
+  scheduler: CosineAnnealingLR         # periodic cosine annealing (T_max=10, eta_min=1e-6)
+  scheduler_min_learning_rate: 1e-6
+  scheduler_cycle_epochs: 10
   optimizer_weight_decay: 1e-2
   layer_wise_lr_decay_gamma: 0.92
 
   default:
-    drop_rate: 0.1                     # baseline phase
-    drop_path_rate: 0.1                # baseline phase
+    drop_rate: 0.0                     # baseline phase (0.1 in Stage 2 tuning)
+    drop_path_rate: 0.1                # baseline phase (0.2 in Stage 2 tuning)
     optimizer_learning_rate: 3e-4
 
 classifier:
   hidden_dims: [ 512, 256, 128 ]
   optimizer: AdamW
-  scheduler: ReduceLROnPlateau
-  scheduler_mode: max
-  scheduler_factor: 0.1
-  scheduler_patience: 2
-  scheduler_cooldown: 3
+  scheduler: CosineAnnealingLR
+  scheduler_min_learning_rate: 1e-6
+  scheduler_cycle_epochs: 10
   optimizer_weight_decay: 1e-2
 
   default:
-    drop_rate: 0.3                     # baseline phase
+    drop_rate: 0.3                     # baseline phase (0.4 in Stage 2 tuning)
     optimizer_learning_rate: 3e-4
 
 focal_loss:

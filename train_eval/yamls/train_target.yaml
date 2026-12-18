@@ -54,7 +54,7 @@ dataset:
 training:
   force_cpu: False
   gpu_id: 0
-  train_batch_size: 128
+  train_batch_size: 64                  # composite mini-batch: 64 source + 64 target = 128
   eval_batch_size: 256
   lambdas:                              # paper Eq. (6): λ_S=1.0, λ_T=0.7
     domains:

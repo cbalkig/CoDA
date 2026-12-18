@@ -47,8 +47,14 @@ dataset:
 training:
   force_cpu: False
   gpu_id: 0
-  train_batch_size: 128
+  train_batch_size: 64                  # composite mini-batch: 64 source + 64 target = 128
   eval_batch_size: 256
+  lambdas:
+    domains:
+      source: 1.0
+      target: 0.7
+    in_domain:
+      classification: 1
 
 feature_extractor:
   unfrozen_all_layers: True
